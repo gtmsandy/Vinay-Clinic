@@ -1,0 +1,78 @@
+{
+  "brand": {
+    "name": "Vinay",
+    "subtitle": "Ayurvedic Clinic & Patient Care",
+    "location": "Nepal (Asia/Kathmandu · NPR)"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About Clinic",
+    "services": "Services",
+    "hours": "Clinic Hours",
+    "contact": "Contact",
+    "emergency": "Emergency Guidance",
+    "patientLogin": "Patient Login",
+    "doctorLogin": "Doctor Login",
+    "languageToggle": "नेपाली"
+  },
+  "patientNav": {
+    "home": "Home",
+    "visits": "Visits",
+    "records": "Records",
+    "profile": "Profile",
+    "askDoctor": "Ask Doctor"
+  },
+  "doctorNav": {
+    "dashboard": "Dashboard",
+    "appointments": "Appointments",
+    "patients": "Patients",
+    "consultations": "Consultations",
+    "prescriptions": "Prescriptions",
+    "messages": "Messages",
+    "billing": "Billing",
+    "inventory": "Inventory",
+    "settings": "Settings"
+  },
+  "emergency": {
+    "bannerTitle": "Outpatient Clinic Notice — Not an Emergency Service",
+    "bannerBody": "Vinay does not provide emergency medical response. For severe chest pain, breathing trouble, heavy bleeding, or loss of consciousness, go immediately to the nearest emergency hospital."
+  },
+  "home": {
+    "heroTitle": "Calm, structured Ayurvedic care built for patients and families in Nepal.",
+    "heroDescription": "Book OPD visits, track live clinic tokens without crowding, access signed prescriptions, and follow clear medicine timetables in English or Nepali.",
+    "ctaPatient": "Patient Login (+977 Phone)",
+    "ctaDoctor": "Doctor Login (MFA)",
+    "statusNotice": "Phase 1 Foundation Active — Scheduling, EMR, Billing, and Pharmacy modules will roll out in Phases 2–5.",
+    "card1Title": "Elderly-Friendly Mobile Portal",
+    "card1Body": "Large readable typography, 44px+ touch targets, bilingual screens, and consent-based family profile care.",
+    "card2Title": "Private Clinical Records",
+    "card2Body": "Doctor private notes stay separate from released summaries. Signed prescriptions are versioned and verified.",
+    "card3Title": "Live Token Clarity",
+    "card3Body": "Designed for 100–200 outpatient visits per day with server-authoritative token ordering."
+  },
+  "publicPages": {
+    "aboutTitle": "About Vinay Ayurvedic Clinic",
+    "aboutBody": "Verified clinic registration numbers, practitioner qualifications, and council registrations will be displayed here once supplied by the clinic.",
+    "servicesTitle": "Available Services",
+    "servicesBody": "Outpatient Ayurvedic consultations, follow-up care, and optional Panchakarma therapy scheduling (configured per clinic readiness).",
+    "hoursTitle": "Clinic Hours & Timezone",
+    "hoursBody": "All schedules operate in Nepal Standard Time (Asia/Kathmandu). Official clinic hours and break windows will be configured in Phase 2.",
+    "contactTitle": "Contact & Location",
+    "contactBody": "Clinic address and official reception contact details will be published here without exposing the doctor's personal phone number.",
+    "privacyTitle": "Privacy Policy (Draft — Pending Legal Review)",
+    "privacyBody": "Medical records, prescriptions, and uploaded laboratory reports are private, access-controlled via backend authorization and PostgreSQL Row-Level Security, and never stored in browser localStorage or offline service worker caches. Full Nepalese legal compliance review is required prior to pilot launch.",
+    "emergencyTitle": "Emergency Medical Guidance",
+    "emergencyBody": "Never wait for an online appointment slot, queue token, or chat message during an acute medical emergency. Contact local emergency services or visit the nearest hospital emergency department immediately."
+  },
+  "auth": {
+    "patientLoginTitle": "Patient Login",
+    "patientLoginSubtitle": "Sign in with your Nepalese mobile number (+977) and password.",
+    "doctorLoginTitle": "Doctor & Administrator Login",
+    "doctorLoginSubtitle": "Restricted clinical workspace. Public doctor registration is disabled; TOTP MFA is mandatory."
+  },
+  "phaseNotice": {
+    "notImplementedBadge": "Scheduled for Future Phase",
+    "notImplementedTitle": "Module Not Yet Implemented",
+    "notImplementedBody": "This clinical/operational module is intentionally unimplemented in Phase 1 so no fake data or placeholder medical records are shown."
+  }
+}

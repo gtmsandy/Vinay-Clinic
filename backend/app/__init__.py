@@ -1,0 +1,1 @@
+"""Vinay backend application package."""

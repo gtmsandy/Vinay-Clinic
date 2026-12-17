@@ -1,0 +1,91 @@
+
+# ==================================================
+# VINAY CLINIC - GIT IGNORE
+# ==================================================
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+secrets/
+credentials/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.pytest_tmp/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+
+# Testing artifacts
+playwright-report/
+test-results/
+playwright/.auth/
+.auth/
+coverage/
+
+# Private medical storage
+private_storage/
+uploads/
+quarantine/
+patient_records/
+medical_records/
+prescriptions_generated/
+
+# Database backups and dumps
+backups/
+database_backups/
+*.sql
+!scripts/init-db.sql
+*.sql.gz
+*.dump
+*.backup
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+
+# Operating system artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE
+.vscode/
+.idea/
+
+# ==================================================
+# END OF FILE
+# ==================================================

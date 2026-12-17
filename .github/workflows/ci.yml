@@ -1,0 +1,94 @@
+name: Vinay CI (Native Non-Containerized)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  backend-ci:
+    name: Backend Lint, Typecheck, Security & Pytest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install native PostgreSQL 17/18 client & server
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql postgresql-contrib
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "CREATE ROLE vinay_migrator WITH LOGIN PASSWORD 'ci_migrator_pw' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;"
+          sudo -u postgres psql -c "CREATE ROLE vinay_app WITH LOGIN PASSWORD 'ci_app_pw' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT;"
+          sudo -u postgres psql -c "CREATE DATABASE vinay_clinic_test OWNER vinay_migrator ENCODING 'UTF8';"
+          sudo -u postgres psql -d vinay_clinic_test -c "REVOKE ALL ON SCHEMA public FROM PUBLIC; GRANT USAGE, CREATE ON SCHEMA public TO vinay_migrator; GRANT USAGE ON SCHEMA public TO vinay_app;"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Ruff lint & format check
+        run: |
+          ruff check app tests
+          ruff format --check app tests
+      - name: Pyright type check
+        run: pyright
+      - name: Bandit SAST
+        run: bandit -r app -c pyproject.toml
+      - name: pip-audit vulnerability scan
+        run: pip-audit
+      - name: Run Alembic migrations & Pytest (with RLS verification)
+        env:
+          ENVIRONMENT: testing
+          DATABASE_MIGRATOR_URL: postgresql+psycopg://vinay_migrator:ci_migrator_pw@localhost:5432/vinay_clinic_test
+          DATABASE_URL: postgresql+psycopg://vinay_app:ci_app_pw@localhost:5432/vinay_clinic_test
+        run: |
+          alembic upgrade head
+          pytest -v
+
+  frontend-ci:
+    name: Frontend Lint, Typecheck, Tests & Production Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies (npm ci)
+        run: npm ci
+      - name: ESLint & TypeScript check
+        run: |
+          npm run lint
+          npm run typecheck
+      - name: Vitest unit tests
+        run: npm run test
+      - name: npm audit (high/critical)
+        run: npm audit --audit-level=high
+      - name: Next.js production build
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1
+        run: npm run build
