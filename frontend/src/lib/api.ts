@@ -7,6 +7,14 @@ export interface PublicClinicInfo {
   emergency_notice_ne: string;
   operating_hours_summary: Record<string, unknown>;
   feature_flags: Record<string, boolean>;
+  public_display_name?: string | null;
+  public_doctor_name?: string | null;
+  public_doctor_qualification?: string | null;
+  public_doctor_registration?: string | null;
+  public_doctor_designation?: string | null;
+  public_address?: string | null;
+  public_address_is_provisional?: boolean;
+  public_phone_display?: string | null;
 }
 
 const API_BASE =

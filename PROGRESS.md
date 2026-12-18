@@ -27,7 +27,7 @@ Phase 1.2 replaced the prior external-auth scaffold with native authentication. 
 
 ## Phase 2 implementation snapshot
 
-- VERIFIED: Alembic revisions `0005_phase2_scheduling_queue` through `0010_waiting_room_public_read` applied to dev and test; backend 16 tests pass against `vinay_clinic_test`; Ruff and Pyright pass; frontend lint, typecheck, Vitest, and production build pass.
+- VERIFIED: Alembic revisions `0005_phase2_scheduling_queue` through `0013_seed_public_metadata` applied to dev and test; backend security/regression tests pass against `vinay_clinic_test`; Ruff formatting/check and Pyright pass; frontend lint, typecheck, Vitest, and production build pass.
 - VERIFIED: disposable synthetic doctor first-login/MFA-enrollment/TOTP/workspace flow and complete online booking → check-in → call → start → complete flow passed; all synthetic records were removed.
 - VERIFIED: patient booking/history UI, authenticated cancellation/rescheduling controls, in-app notification list/read action, and token-only `/[locale]/waiting-room` polling page compile and pass frontend regression checks.
 - IMPLEMENTED BUT UNVERIFIED: patient directory and walk-ins, urgent approval, full authenticated browser workflows, and PostgreSQL concurrency scenarios.

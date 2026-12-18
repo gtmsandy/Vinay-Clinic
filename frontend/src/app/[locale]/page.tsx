@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { fetchBackendHealth, fetchPublicClinicInfo } from "@/lib/api";
+import { BRAND } from "@/lib/branding";
 
 export default async function HomePage({
   params,
@@ -85,6 +86,32 @@ export default async function HomePage({
             </CardHeader>
             <CardContent className="text-muted">{t("home.card3Body")}</CardContent>
           </Card>
+        </section>
+
+        <section className="grid gap-4 md:grid-cols-3">
+          <Card>
+            <CardHeader><CardTitle>Doctor</CardTitle></CardHeader>
+            <CardContent className="text-muted">
+              <p className="font-semibold text-foreground">{clinicInfo?.public_doctor_name ?? BRAND.doctorName}</p>
+              <p>{clinicInfo?.public_doctor_designation ?? BRAND.doctorDesignation}</p>
+              <p>{clinicInfo?.public_doctor_qualification ?? BRAND.doctorQualification}</p>
+              <p>{clinicInfo?.public_doctor_registration ?? BRAND.doctorRegistration}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle>Consultation hours</CardTitle></CardHeader>
+            <CardContent className="text-muted">09:00–12:00 · 16:00–21:00<br />Asia/Kathmandu · 12:00–16:00 reserved gap</CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle>Annual Health Care Package</CardTitle></CardHeader>
+            <CardContent className="text-muted">NPR 1,000 · 12 months. Supplied advertised terms, subject to confirmation and membership conditions. Online payment and activation are not available.</CardContent>
+          </Card>
+        </section>
+
+        <section className="rounded-2xl border border-border bg-surface p-6">
+          <h2 className="text-xl font-semibold">Clinic location</h2>
+          <p className="mt-2 text-muted">Taulihawa, Kapilvastu, Nepal</p>
+          <p className="text-sm text-muted">{clinicInfo?.public_address ?? BRAND.address} (provisional; owner confirmation pending)</p>
         </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6 text-sm text-muted">

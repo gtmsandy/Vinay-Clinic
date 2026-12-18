@@ -36,14 +36,30 @@ KATHMANDU = ZoneInfo("Asia/Kathmandu")
 ACTIVE_APPOINTMENT_STATUSES = ("BOOKED", "CONFIRMED", "CHECKED_IN", "WAITING", "IN_CONSULTATION")
 
 
-def _notify_patient(db: Session, clinic_id: uuid.UUID, patient_id: uuid.UUID, event_type: str, resource_id: uuid.UUID, message: str) -> None:
-    db.execute(text("""
+def _notify_patient(
+    db: Session,
+    clinic_id: uuid.UUID,
+    patient_id: uuid.UUID,
+    event_type: str,
+    resource_id: uuid.UUID,
+    message: str,
+) -> None:
+    db.execute(
+        text("""
         INSERT INTO notifications (clinic_id, recipient_user_id, event_type, resource_type, resource_id, payload)
         SELECT :cid, l.user_id, :event, 'appointments', :rid, CAST(:payload AS jsonb)
         FROM user_patient_links l
         WHERE l.clinic_id=:cid AND l.patient_id=:pid AND l.is_active
         ON CONFLICT DO NOTHING
-    """), {"cid": clinic_id, "pid": patient_id, "event": event_type, "rid": resource_id, "payload": json.dumps({"message": message})})
+    """),
+        {
+            "cid": clinic_id,
+            "pid": patient_id,
+            "event": event_type,
+            "rid": resource_id,
+            "payload": json.dumps({"message": message}),
+        },
+    )
 
 
 def _doctor(actor: AuthenticatedActor) -> None:
@@ -178,12 +194,19 @@ def get_doctors(
     actor: AuthenticatedActor = Depends(require_roles("PATIENT", "DOCTOR")),
     db: Session = Depends(get_db),
 ) -> list[DoctorDirectoryItem]:
-    rows = db.execute(text("""
+    rows = (
+        db.execute(
+            text("""
         SELECT dp.user_id, dp.display_name
         FROM doctor_profiles dp
         WHERE dp.clinic_id=:cid AND dp.is_active
         ORDER BY dp.display_name
-    """), {"cid": actor.clinic_id}).mappings().all()
+    """),
+            {"cid": actor.clinic_id},
+        )
+        .mappings()
+        .all()
+    )
     return [DoctorDirectoryItem(**dict(row)) for row in rows]
 
 
@@ -223,14 +246,30 @@ def available_slots(
     """Return backend-generated Kathmandu booking slots, never frontend-fabricated times."""
     service = _service(db, service_id, actor.clinic_id)
     dow = (local_date.weekday() + 1) % 7
-    windows = db.execute(text("""
+    windows = (
+        db.execute(
+            text("""
         SELECT window_start, window_end, slot_duration_minutes FROM doctor_availability
         WHERE clinic_id=:cid AND doctor_user_id=:did AND day_of_week=:dow AND is_active
           AND (effective_from IS NULL OR effective_from <= :day)
           AND (effective_until IS NULL OR effective_until >= :day)
         ORDER BY window_start
-    """), {"cid": actor.clinic_id, "did": doctor_user_id, "dow": dow, "day": local_date}).mappings().all()
-    exception = db.execute(text("SELECT exception_type,window_start,window_end FROM schedule_exceptions WHERE clinic_id=:cid AND local_date=:day AND (doctor_user_id IS NULL OR doctor_user_id=:did) ORDER BY doctor_user_id NULLS LAST LIMIT 1"), {"cid": actor.clinic_id, "did": doctor_user_id, "day": local_date}).mappings().first()
+    """),
+            {"cid": actor.clinic_id, "did": doctor_user_id, "dow": dow, "day": local_date},
+        )
+        .mappings()
+        .all()
+    )
+    exception = (
+        db.execute(
+            text(
+                "SELECT exception_type,window_start,window_end FROM schedule_exceptions WHERE clinic_id=:cid AND local_date=:day AND (doctor_user_id IS NULL OR doctor_user_id=:did) ORDER BY doctor_user_id NULLS LAST LIMIT 1"
+            ),
+            {"cid": actor.clinic_id, "did": doctor_user_id, "day": local_date},
+        )
+        .mappings()
+        .first()
+    )
     if exception and exception["exception_type"] in ("HOLIDAY", "LEAVE", "BLOCKED"):
         return []
     result: list[dict[str, object]] = []
@@ -241,7 +280,18 @@ def available_slots(
         while cursor + duration <= end:
             start_utc = cursor.astimezone(ZoneInfo("UTC"))
             end_utc = (cursor + duration).astimezone(ZoneInfo("UTC"))
-            occupied = db.execute(text("SELECT 1 FROM appointments WHERE clinic_id=:cid AND doctor_user_id=:did AND starts_at < :end_at AND ends_at > :start_at AND status = ANY(:statuses) LIMIT 1"), {"cid": actor.clinic_id, "did": doctor_user_id, "start_at": start_utc, "end_at": end_utc, "statuses": list(ACTIVE_APPOINTMENT_STATUSES)}).first()
+            occupied = db.execute(
+                text(
+                    "SELECT 1 FROM appointments WHERE clinic_id=:cid AND doctor_user_id=:did AND starts_at < :end_at AND ends_at > :start_at AND status = ANY(:statuses) LIMIT 1"
+                ),
+                {
+                    "cid": actor.clinic_id,
+                    "did": doctor_user_id,
+                    "start_at": start_utc,
+                    "end_at": end_utc,
+                    "statuses": list(ACTIVE_APPOINTMENT_STATUSES),
+                },
+            ).first()
             if not occupied:
                 result.append({"starts_at": start_utc, "ends_at": end_utc})
             cursor += timedelta(minutes=window["slot_duration_minutes"])
@@ -385,7 +435,14 @@ def create_appointment(
         ),
         {"aid": appointment_id, "uid": actor.user_id},
     )
-    _notify_patient(db, actor.clinic_id, body.patient_id, "APPOINTMENT_BOOKED", appointment_id, "Your appointment was booked.")
+    _notify_patient(
+        db,
+        actor.clinic_id,
+        body.patient_id,
+        "APPOINTMENT_BOOKED",
+        appointment_id,
+        "Your appointment was booked.",
+    )
     record_audit_log(
         db,
         action="APPOINTMENT_CREATED",
@@ -460,7 +517,14 @@ def cancel_appointment(
         ),
         {"aid": appointment_id, "old": row["status"], "uid": actor.user_id},
     )
-    _notify_patient(db, actor.clinic_id, row["patient_id"], "APPOINTMENT_CANCELLED", appointment_id, "Your appointment was cancelled.")
+    _notify_patient(
+        db,
+        actor.clinic_id,
+        row["patient_id"],
+        "APPOINTMENT_CANCELLED",
+        appointment_id,
+        "Your appointment was cancelled.",
+    )
     return _appointment_response(updated)
 
 
@@ -503,11 +567,27 @@ def reschedule_appointment(
         .mappings()
         .one()
     )
-    db.execute(text("""
+    db.execute(
+        text("""
         INSERT INTO appointment_status_history (appointment_id, from_status, to_status, actor_user_id, reason)
         VALUES (:aid, :old, :new, :uid, :reason)
-    """), {"aid": appointment_id, "old": row["status"], "new": row["status"], "uid": actor.user_id, "reason": body.reason})
-    _notify_patient(db, actor.clinic_id, row["patient_id"], "APPOINTMENT_RESCHEDULED", appointment_id, "Your appointment was rescheduled.")
+    """),
+        {
+            "aid": appointment_id,
+            "old": row["status"],
+            "new": row["status"],
+            "uid": actor.user_id,
+            "reason": body.reason,
+        },
+    )
+    _notify_patient(
+        db,
+        actor.clinic_id,
+        row["patient_id"],
+        "APPOINTMENT_RESCHEDULED",
+        appointment_id,
+        "Your appointment was rescheduled.",
+    )
     return _appointment_response(updated)
 
 
@@ -581,6 +661,18 @@ def check_in(
         .one()
     )
     db.execute(
+        text("""
+        INSERT INTO public_waiting_room_tokens (clinic_id, local_date, token_label, state, checked_in_at)
+        VALUES (:cid, :day, :label, 'WAITING', :checked_in)
+    """),
+        {
+            "cid": actor.clinic_id,
+            "day": appointment["local_date"],
+            "label": label,
+            "checked_in": queue["checked_in_at"],
+        },
+    )
+    db.execute(
         text(
             "UPDATE appointments SET status='WAITING', updated_at=TIMEZONE('utc',NOW()), version=version+1 WHERE id=:id"
         ),
@@ -592,7 +684,14 @@ def check_in(
         ),
         {"aid": appointment_id, "old": appointment["status"], "uid": actor.user_id},
     )
-    _notify_patient(db, actor.clinic_id, appointment["patient_id"], "PATIENT_CHECKED_IN", appointment_id, "You have been checked in.")
+    _notify_patient(
+        db,
+        actor.clinic_id,
+        appointment["patient_id"],
+        "PATIENT_CHECKED_IN",
+        appointment_id,
+        "You have been checked in.",
+    )
     return QueueResponse(**dict(queue), estimated_wait_min=0, estimated_wait_max=15)
 
 
@@ -688,8 +787,34 @@ def _queue_transition(
             ),
             {"status": appointment_target, "id": row["appointment_id"]},
         )
+    if target in ("COMPLETED", "SKIPPED"):
+        db.execute(
+            text(
+                "DELETE FROM public_waiting_room_tokens WHERE clinic_id=:cid AND local_date=:day AND token_label=:label"
+            ),
+            {"cid": actor.clinic_id, "day": row["local_date"], "label": row["token_label"]},
+        )
+    else:
+        db.execute(
+            text(
+                "UPDATE public_waiting_room_tokens SET state=:state, updated_at=TIMEZONE('utc',NOW()) WHERE clinic_id=:cid AND local_date=:day AND token_label=:label"
+            ),
+            {
+                "state": target,
+                "cid": actor.clinic_id,
+                "day": row["local_date"],
+                "label": row["token_label"],
+            },
+        )
     if target == "CALLED":
-        _notify_patient(db, actor.clinic_id, row["patient_id"], "PATIENT_CALLED", row["appointment_id"], "Your token has been called.")
+        _notify_patient(
+            db,
+            actor.clinic_id,
+            row["patient_id"],
+            "PATIENT_CALLED",
+            row["appointment_id"],
+            "Your token has been called.",
+        )
     return QueueResponse(**dict(updated), estimated_wait_min=None, estimated_wait_max=None)
 
 

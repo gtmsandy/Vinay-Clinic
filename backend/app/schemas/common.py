@@ -20,6 +20,16 @@ class PublicClinicResponse(BaseModel):
     emergency_notice_ne: str
     operating_hours_summary: dict[str, object]
     feature_flags: dict[str, bool]
+    public_display_name: str | None = None
+    public_doctor_name: str | None = None
+    public_doctor_qualification: str | None = None
+    public_doctor_registration: str | None = None
+    public_doctor_designation: str | None = None
+    public_address: str | None = None
+    public_address_is_provisional: bool = True
+    dda_number: str | None = None
+    pan_number: str | None = None
+    public_phone_display: str | None = None
 
 
 class AuthMeResponse(BaseModel):

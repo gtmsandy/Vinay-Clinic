@@ -1,10 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { BRAND } from "@/lib/branding";
 
 export const metadata: Metadata = {
-  title: "Vinay — Ayurvedic Clinic & Patient Care",
+  title: BRAND.publicName,
   description:
-    "Bilingual Ayurvedic clinic management and patient care platform for Nepal.",
+    "Bilingual patient care platform for Vinay Ayurved Pharmacy and Clinic in Nepal.",
+  openGraph: {
+    title: BRAND.publicName,
+    description: "Bilingual patient care platform for Nepal.",
+    type: "website",
+  },
   manifest: "/manifest.json",
 };
 

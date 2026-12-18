@@ -1,7 +1,7 @@
 {
   "brand": {
-    "name": "Vinay",
-    "subtitle": "Ayurvedic Clinic & Patient Care",
+    "name": "Vinay Ayurved Pharmacy and Clinic",
+    "subtitle": "Patient Care · Taulihawa, Kapilvastu",
     "location": "Nepal (Asia/Kathmandu · NPR)"
   },
   "nav": {
@@ -51,14 +51,14 @@
     "card3Body": "Designed for 100–200 outpatient visits per day with server-authoritative token ordering."
   },
   "publicPages": {
-    "aboutTitle": "About Vinay Ayurvedic Clinic",
+    "aboutTitle": "About Vinay Ayurved Pharmacy and Clinic",
     "aboutBody": "Verified clinic registration numbers, practitioner qualifications, and council registrations will be displayed here once supplied by the clinic.",
     "servicesTitle": "Available Services",
     "servicesBody": "Outpatient Ayurvedic consultations, follow-up care, and optional Panchakarma therapy scheduling (configured per clinic readiness).",
     "hoursTitle": "Clinic Hours & Timezone",
-    "hoursBody": "All schedules operate in Nepal Standard Time (Asia/Kathmandu). Official clinic hours and break windows will be configured in Phase 2.",
+    "hoursBody": "Consultation hours: 09:00–12:00 and 16:00–21:00 Nepal time. The 12:00–16:00 gap is reserved. Weekly days and holidays remain configurable.",
     "contactTitle": "Contact & Location",
-    "contactBody": "Clinic address and official reception contact details will be published here without exposing the doctor's personal phone number.",
+    "contactBody": "Taulihawa, Kapilvastu, Nepal. Provisional address: Kapilvastu Municipality–1, Purano Hat Bazaar, opposite Uma Petrol Pump. Public contact: +977 9707••••23.",
     "privacyTitle": "Privacy Policy (Draft — Pending Legal Review)",
     "privacyBody": "Medical records, prescriptions, and uploaded laboratory reports are private, access-controlled via backend authorization and PostgreSQL Row-Level Security, and never stored in browser localStorage or offline service worker caches. Full Nepalese legal compliance review is required prior to pilot launch.",
     "emergencyTitle": "Emergency Medical Guidance",

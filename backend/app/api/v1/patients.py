@@ -91,7 +91,9 @@ def get_patient_profile(
         .first()
     )
 
-    if row is None or ("DOCTOR" not in actor.roles and row["relationship_type"] == "CLINIC_PATIENT"):
+    if row is None or (
+        "DOCTOR" not in actor.roles and row["relationship_type"] == "CLINIC_PATIENT"
+    ):
         raise AppError("PATIENT_NOT_FOUND", "Patient profile not found.", status_code=404)
 
     return PatientSummaryResponse(**dict(row))

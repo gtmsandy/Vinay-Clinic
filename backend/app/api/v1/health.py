@@ -25,7 +25,7 @@ def readiness(
     """Verify connectivity, schema revision, and required native-auth configuration."""
     try:
         revision = db.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-        if revision != "0010_waiting_room_public_read":
+        if revision != "0013_seed_public_metadata":
             raise RuntimeError("database schema is not at the application revision")
         if settings.require_privileged_mfa and (
             len(settings.csrf_secret) < 32 or len(settings.mfa_encryption_key) < 32
