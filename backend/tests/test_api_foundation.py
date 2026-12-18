@@ -94,7 +94,9 @@ def test_unauthenticated_and_invalid_tokens_rejected(client) -> None:
     assert client.get("/api/v1/doctor/workspace-summary").status_code == 401
     assert client.get("/api/v1/audit/events").status_code == 401
 
-    bad = client.get("/api/v1/auth/me", cookies={"vinay_session": "not-a-valid-session"})
+    client.cookies.set("vinay_session", "not-a-valid-session")
+    bad = client.get("/api/v1/auth/me")
+    client.cookies.delete("vinay_session")
     assert bad.status_code == 401
     body = bad.json()
     assert body["error"]["code"] == "UNAUTHORIZED"
@@ -102,7 +104,9 @@ def test_unauthenticated_and_invalid_tokens_rejected(client) -> None:
 
 
 def test_expired_session_rejected(client, conftest_expired_token: str | None = None) -> None:
-    resp = client.get("/api/v1/auth/me", cookies={"vinay_session": "expired-session"})
+    client.cookies.set("vinay_session", "expired-session")
+    resp = client.get("/api/v1/auth/me")
+    client.cookies.delete("vinay_session")
     assert resp.status_code == 401
     assert resp.json()["error"]["code"] == "UNAUTHORIZED"
 

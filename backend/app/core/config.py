@@ -26,10 +26,10 @@ class Settings(BaseSettings):
 
     # Database
     database_url: str = Field(
-        default="postgresql+psycopg://vinay_app:REPLACE_WITH_APP_PASSWORD@localhost:5432/vinay_clinic"
+        default="postgresql+psycopg://vinay_app:REPLACE_WITH_APP_PASSWORD@localhost:5432/vinay_clinic_dev"
     )
     database_migrator_url: str = Field(
-        default="postgresql+psycopg://vinay_migrator:REPLACE_WITH_MIGRATOR_PASSWORD@localhost:5432/vinay_clinic"
+        default="postgresql+psycopg://vinay_migrator:REPLACE_WITH_MIGRATOR_PASSWORD@localhost:5432/vinay_clinic_dev"
     )
     db_pool_size: int = Field(default=3, ge=1, le=50)
     db_max_overflow: int = Field(default=2, ge=0, le=50)

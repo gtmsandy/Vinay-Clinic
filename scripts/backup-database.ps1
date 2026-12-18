@@ -8,7 +8,7 @@
 [CmdletBinding()]
 param(
     [string]$DatabaseName = "vinay_clinic_dev",
-    [string]$DbUser = "vinay_migrator",
+    [string]$DbUser = "",
     [string]$DbHost = "localhost",
     [int]$DbPort = 5432,
     [string]$OutputDir = "C:\vinay_backups"
@@ -19,6 +19,9 @@ $PgDump = "C:\Program Files\PostgreSQL\18\bin\pg_dump.exe"
 
 if (-not (Test-Path $PgDump)) {
     throw "pg_dump.exe not found at $PgDump"
+}
+if ([string]::IsNullOrWhiteSpace($DbUser) -or $DbUser -eq "vinay_app") {
+    throw "Specify an approved administrative backup role with -DbUser; vinay_app is never permitted."
 }
 
 if (-not (Test-Path $OutputDir)) {
@@ -35,4 +38,16 @@ if ($LASTEXITCODE -ne 0) {
     throw "pg_dump failed with exit code $LASTEXITCODE"
 }
 
+$Hash = (Get-FileHash -LiteralPath $BackupFile -Algorithm SHA256).Hash
+$Metadata = [ordered]@{
+    database = $DatabaseName
+    host = $DbHost
+    port = $DbPort
+    backup_role = $DbUser
+    created_at_utc = (Get-Date).ToUniversalTime().ToString("o")
+    file = $BackupFile
+    sha256 = $Hash
+}
+$Metadata | ConvertTo-Json | Set-Content -LiteralPath "$BackupFile.json" -Encoding UTF8
 Write-Host "Backup completed: $BackupFile" -ForegroundColor Green
+Write-Host "SHA-256: $Hash" -ForegroundColor Green

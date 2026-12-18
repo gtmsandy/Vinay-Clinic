@@ -1,5 +1,11 @@
 # Changelog — Vinay
 
+## Phase 2.3 stabilization — 2026-12-18
+- Replaced Bandit-flagged dynamic scheduling filters with bound-parameter SQL predicates.
+- Updated test cookie handling for supported TestClient usage; the remaining warning is upstream Starlette/httpx compatibility.
+- Made development database defaults explicit and hardened the native backup script with an administrative-role check, checksum, and metadata sidecar.
+- Added the Phase 2.3/Phase 3 implementation plan and recorded honest verification boundaries.
+
 ## Phase 2.1 frontend/integration slice — 2026-12-18
 - Added authenticated patient booking, appointment history, cancellation/rescheduling controls, bilingual labels, and notification read actions.
 - Added doctor directory lookup and appointment/check-in/call notification generation.

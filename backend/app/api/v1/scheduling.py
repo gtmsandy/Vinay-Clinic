@@ -461,20 +461,25 @@ def list_appointments(
     db: Session = Depends(get_db),
     local_date: date | None = Query(default=None),
 ) -> list[AppointmentResponse]:
-    where = "a.clinic_id=:cid"
-    params: dict[str, object] = {"cid": actor.clinic_id}
-    if "DOCTOR" not in actor.roles:
-        where += " AND EXISTS (SELECT 1 FROM user_patient_links l WHERE l.patient_id=a.patient_id AND l.user_id=:uid AND l.is_active)"
-        params["uid"] = actor.user_id
-    if local_date:
-        where += " AND a.local_date=:day"
-        params["day"] = local_date
     rows = (
         db.execute(
             text(
-                f"SELECT a.id, a.patient_id, a.doctor_user_id, a.service_id, a.local_date, a.starts_at, a.ends_at, a.status, a.booking_channel, a.visit_reason, a.created_at FROM appointments a WHERE {where} ORDER BY a.starts_at DESC LIMIT 100"
+                """SELECT a.id, a.patient_id, a.doctor_user_id, a.service_id, a.local_date,
+                a.starts_at, a.ends_at, a.status, a.booking_channel, a.visit_reason, a.created_at
+                FROM appointments a
+                WHERE a.clinic_id=:cid
+                  AND (:uid IS NULL OR EXISTS (
+                      SELECT 1 FROM user_patient_links l
+                      WHERE l.patient_id=a.patient_id AND l.user_id=:uid AND l.is_active
+                  ))
+                  AND (:day IS NULL OR a.local_date=:day)
+                ORDER BY a.starts_at DESC LIMIT 100"""
             ),
-            params,
+            {
+                "cid": actor.clinic_id,
+                "uid": None if "DOCTOR" in actor.roles else actor.user_id,
+                "day": local_date,
+            },
         )
         .mappings()
         .all()
@@ -702,17 +707,24 @@ def queue_today(
     local_date: date | None = None,
 ) -> list[QueueResponse]:
     day = local_date or datetime.now(KATHMANDU).date()
-    where = "q.clinic_id=:cid AND q.local_date=:day"
-    params: dict[str, object] = {"cid": actor.clinic_id, "day": day}
-    if "DOCTOR" not in actor.roles:
-        where += " AND EXISTS (SELECT 1 FROM user_patient_links l WHERE l.patient_id=q.patient_id AND l.user_id=:uid AND l.is_active)"
-        params["uid"] = actor.user_id
     rows = (
         db.execute(
             text(
-                f"SELECT q.id,q.appointment_id,q.patient_id,q.token_label,q.state,q.priority,q.checked_in_at FROM queue_entries q WHERE {where} ORDER BY q.priority DESC,q.checked_in_at,q.token_number LIMIT 100"
+                """SELECT q.id, q.appointment_id, q.patient_id, q.token_label, q.state,
+                q.priority, q.checked_in_at
+                FROM queue_entries q
+                WHERE q.clinic_id=:cid AND q.local_date=:day
+                  AND (:uid IS NULL OR EXISTS (
+                      SELECT 1 FROM user_patient_links l
+                      WHERE l.patient_id=q.patient_id AND l.user_id=:uid AND l.is_active
+                  ))
+                ORDER BY q.priority DESC, q.checked_in_at, q.token_number LIMIT 100"""
             ),
-            params,
+            {
+                "cid": actor.clinic_id,
+                "day": day,
+                "uid": None if "DOCTOR" in actor.roles else actor.user_id,
+            },
         )
         .mappings()
         .all()
@@ -755,22 +767,28 @@ def _queue_transition(
         raise AppError(
             "CONSULTATION_IN_PROGRESS", "The current consultation must finish first.", 409
         )
-    now_field = {
-        "CALLED": "called_at",
-        "IN_CONSULTATION": "consultation_started_at",
-        "COMPLETED": "consultation_completed_at",
-    }.get(target)
-    stamp = f", {now_field}=TIMEZONE('utc',NOW())" if now_field else ""
-    updated = (
-        db.execute(
-            text(
-                f"UPDATE queue_entries SET state=:state, version=version+1, updated_at=TIMEZONE('utc',NOW()){stamp} WHERE id=:id RETURNING id,appointment_id,patient_id,token_label,state,priority,checked_in_at"
-            ),
-            {"state": target, "id": queue_id},
-        )
-        .mappings()
-        .one()
-    )
+    update_sql = {
+        "CALLED": """UPDATE queue_entries
+            SET state=:state, version=version+1, updated_at=TIMEZONE('utc', NOW()),
+                called_at=TIMEZONE('utc', NOW())
+            WHERE id=:id
+            RETURNING id, appointment_id, patient_id, token_label, state, priority, checked_in_at""",
+        "IN_CONSULTATION": """UPDATE queue_entries
+            SET state=:state, version=version+1, updated_at=TIMEZONE('utc', NOW()),
+                consultation_started_at=TIMEZONE('utc', NOW())
+            WHERE id=:id
+            RETURNING id, appointment_id, patient_id, token_label, state, priority, checked_in_at""",
+        "COMPLETED": """UPDATE queue_entries
+            SET state=:state, version=version+1, updated_at=TIMEZONE('utc', NOW()),
+                consultation_completed_at=TIMEZONE('utc', NOW())
+            WHERE id=:id
+            RETURNING id, appointment_id, patient_id, token_label, state, priority, checked_in_at""",
+        "SKIPPED": """UPDATE queue_entries
+            SET state=:state, version=version+1, updated_at=TIMEZONE('utc', NOW())
+            WHERE id=:id
+            RETURNING id, appointment_id, patient_id, token_label, state, priority, checked_in_at""",
+    }[target]
+    updated = db.execute(text(update_sql), {"state": target, "id": queue_id}).mappings().one()
     appointment_target = (
         "IN_CONSULTATION"
         if target == "IN_CONSULTATION"

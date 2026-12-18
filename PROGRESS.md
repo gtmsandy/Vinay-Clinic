@@ -34,3 +34,11 @@ Phase 1.2 replaced the prior external-auth scaffold with native authentication. 
 - VERIFIED: PostgreSQL RLS and least-privilege table grants exist for all Phase 2 tables; token allocation uses a locked per-clinic/per-day counter rather than `COUNT(*) + 1`; appointment idempotency and overlap checks are server-side.
 - BLOCKED: complete authenticated browser workflow evidence and full PostgreSQL concurrency suite remain unverified; no active doctor account is provisioned in the local dev database. Complete backup/restore remains blocked by forced RLS requiring an administrative backup role.
 - DEFERRED: Phase 3 clinical consultation notes, prescriptions, payments, SMS/email/push delivery, and cross-process WebSocket broadcasting.
+
+## Phase 2.3 stabilization snapshot
+
+- VERIFIED: bound-parameter scheduling queries remove the two previous low-confidence Bandit SQL findings; Bandit now reports no issues.
+- VERIFIED: 17 PostgreSQL-backed tests pass against `vinay_clinic_test`; Ruff and Pyright pass; `pip check` passes; test cookie deprecation warnings are resolved.
+- IMPROVED: development defaults point to `vinay_clinic_dev`; `scripts/backup-database.ps1` requires an explicitly supplied administrative role and writes SHA-256 metadata outside the repository.
+- BLOCKED: pip-audit/npm audit network access, full authenticated browser matrix, real PostgreSQL concurrency suite, and administrator-authorized backup/restore rehearsal remain incomplete.
+- DEFERRED: Phase 3 clinical encounters, prescriptions, released records, and medicine schedules remain unimplemented pending the Phase 2 completion gate.
